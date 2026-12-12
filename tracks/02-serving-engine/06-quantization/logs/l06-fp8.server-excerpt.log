@@ -1,0 +1,14 @@
+[startup.py:96] non-default args: {'model_tag': '/models/qwen3-0.6b', 'model': '/models/qwen3-0.6b', 'max_model_len': 8192, 'quantization': 'fp8', 'served_model_name': ['qwen3-0.6b'], 'gpu_memory_utilization': 0.35, 'enable_prefix_caching': False}
+[weight_utils.py:383] --quantization fp8 is deprecated for online quantization; use --quantization fp8_per_tensor instead.
+[core.py:153] Initializing a V1 LLM engine (v0.34.0) with config: model='/models/qwen3-0.6b', speculative_config=None, tokenizer='/models/qwen3-0.6b', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=8192, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=fp8, quantization_config=None, enforce_eager=False, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=auto, device_config=cuda, structured_outputs_config
+[__init__.py:818] Selected MarlinFP8ScaledMMLinearKernel for Fp8PerTensorOnlineLinearMethod
+[cuda.py:549] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].
+[marlin_utils_fp8.py:98] Your GPU does not have native support for FP8 computation but FP8 quantization is being used. Weight-only FP8 compression will be used leveraging the Marlin kernel. This may degrade performance for compute-heavy workloads.
+[model_runner.py:441] Model loading took 0.74 GiB memory and 3.073930 seconds
+[gpu_worker.py:795] Available KV cache memory: 6.78 GiB
+[model_runner.py:1216] Graph capturing finished in 3 secs, took 0.42 GiB
+[gpu_worker.py:1175] Free memory on device (23.21/23.56 GiB) on startup. Desired GPU memory utilization is (0.35, 8.25 GiB). Actual usage is 0.95 GiB for consumed memory (weights + non-torch), 0.52 GiB for peak activation, and 0.42 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=6663652148` (6.21 GiB) to fit into requested memory, or `--kv-cache-memory=22731870208` (21.17 GiB) to fully utilize gpu memory. Current kv cache memory in use is 6.78 GiB.
+[extensible_kv_cache.py:693] Memory after warmup: 21.73 GiB free, 0.05 GiB committed to the KV cache, 0.52 GiB kept for transient activations (0.52 GiB allocated at peak, 0.38 GiB of torch reservation growth); 920 KV cache blocks (6.29 GiB) fit within the requested 8.25 GiB. Torch may reserve up to 16.03 GiB.
+[kv_cache_utils.py:1168] GPU KV cache size: 58,880 tokens, Maximum concurrency for 8,192 tokens per request: 7.19x
+[extensible_kv_cache.py:536] Extended KV cache to 920 blocks (6.29 GiB).
+[core.py:451] init engine (profile, create kv cache, warmup model) took 24.51 s (compilation: 13.47 s)
