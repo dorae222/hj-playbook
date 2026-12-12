@@ -1,0 +1,73 @@
+chunking,title,retriever,select,index_chunks,evidence_hit,evidence_recall,chars,chunks_pasted
+sent1,False,BM25,top5,45952,0.5532,0.4344,813.8298,5.0
+sent1,False,BM25,750 chars,45952,0.5319,0.4198,659.6862,4.2128
+sent1,False,BM25,1500 chars,45952,0.6064,0.4841,1396.7606,8.7819
+sent1,False,BM25,3000 chars,45952,0.6915,0.5793,2904.0053,18.0532
+sent1,False,bge-small cosine,top5,45952,0.75,0.6168,935.0266,5.0
+sent1,False,bge-small cosine,750 chars,45952,0.6755,0.543,640.4521,3.5851
+sent1,False,bge-small cosine,1500 chars,45952,0.7713,0.6478,1391.75,7.6915
+sent1,False,bge-small cosine,3000 chars,45952,0.8032,0.7053,2902.4894,15.9309
+sent1,True,BM25,top5,45952,0.6702,0.5326,1336.1383,5.0
+sent1,True,BM25,750 chars,45952,0.5106,0.3889,598.5053,2.3457
+sent1,True,BM25,1500 chars,45952,0.6596,0.5367,1355.4096,5.2021
+sent1,True,BM25,3000 chars,45952,0.734,0.6417,2849.5053,10.8564
+sent1,True,bge-small cosine,top5,45952,0.766,0.6602,1399.2394,5.0
+sent1,True,bge-small cosine,750 chars,45952,0.6489,0.51,592.7606,2.234
+sent1,True,bge-small cosine,1500 chars,45952,0.7713,0.6576,1354.1862,5.0426
+sent1,True,bge-small cosine,3000 chars,45952,0.8564,0.81,2849.2074,10.5745
+sent2,False,BM25,top5,24301,0.6436,0.5467,1616.8245,5.0
+sent2,False,BM25,750 chars,24301,0.5,0.4043,636.5053,2.3085
+sent2,False,BM25,1500 chars,24301,0.6223,0.522,1393.4681,4.6809
+sent2,False,BM25,3000 chars,24301,0.7074,0.6299,2899.1755,9.4309
+sent2,False,bge-small cosine,top5,24301,0.7872,0.7073,1685.0053,5.0
+sent2,False,bge-small cosine,750 chars,24301,0.6223,0.5107,643.617,2.25
+sent2,False,bge-small cosine,1500 chars,24301,0.7553,0.6753,1398.4362,4.516
+sent2,False,bge-small cosine,3000 chars,24301,0.8351,0.7791,2891.5532,9.0213
+sent2,True,BM25,top5,24301,0.7181,0.6333,2107.0319,5.0
+sent2,True,BM25,750 chars,24301,0.4787,0.3668,622.6223,1.6755
+sent2,True,BM25,1500 chars,24301,0.6436,0.5394,1369.6862,3.484
+sent2,True,BM25,3000 chars,24301,0.75,0.6778,2881.4202,7.1064
+sent2,True,bge-small cosine,top5,24301,0.8298,0.7786,2162.117,5.0
+sent2,True,bge-small cosine,750 chars,24301,0.5691,0.4328,605.1117,1.5957
+sent2,True,bge-small cosine,1500 chars,24301,0.75,0.6489,1359.8191,3.3883
+sent2,True,bge-small cosine,3000 chars,24301,0.8564,0.8282,2864.7766,6.867
+sent3,False,BM25,top5,17031,0.7074,0.6435,2352.5053,5.0
+sent3,False,BM25,750 chars,17031,0.4734,0.3967,653.4468,1.8085
+sent3,False,BM25,1500 chars,17031,0.6383,0.5614,1401.117,3.4043
+sent3,False,BM25,3000 chars,17031,0.7287,0.6596,2902.2819,6.5851
+sent3,False,bge-small cosine,top5,17031,0.8298,0.765,2413.6064,5.0
+sent3,False,bge-small cosine,750 chars,17031,0.5691,0.4809,652.5479,1.7447
+sent3,False,bge-small cosine,1500 chars,17031,0.7234,0.6544,1395.2394,3.2872
+sent3,False,bge-small cosine,3000 chars,17031,0.8351,0.7762,2901.7606,6.4362
+sent3,True,BM25,top5,17031,0.7766,0.7093,2822.5745,5.0
+sent3,True,BM25,750 chars,17031,0.4521,0.3728,626.7979,1.3085
+sent3,True,BM25,1500 chars,17031,0.6277,0.5477,1372.9734,2.7394
+sent3,True,BM25,3000 chars,17031,0.766,0.7085,2862.2394,5.3617
+sent3,True,bge-small cosine,top5,17031,0.8404,0.8047,2857.3085,5.0
+sent3,True,bge-small cosine,750 chars,17031,0.5106,0.4246,623.7128,1.2979
+sent3,True,bge-small cosine,1500 chars,17031,0.734,0.6546,1382.1915,2.75
+sent3,True,bge-small cosine,3000 chars,17031,0.8457,0.8046,2870.9521,5.2979
+sent2-overlap1,False,BM25,top5,40769,0.6596,0.5855,1668.0585,5.0
+sent2-overlap1,False,BM25,750 chars,40769,0.4681,0.379,652.0745,2.3245
+sent2-overlap1,False,BM25,1500 chars,40769,0.6383,0.5609,1400.8404,4.6117
+sent2-overlap1,False,BM25,3000 chars,40769,0.7181,0.6491,2907.3511,9.0532
+sent2-overlap1,False,bge-small cosine,top5,40769,0.766,0.6946,1748.4681,5.0
+sent2-overlap1,False,bge-small cosine,750 chars,40769,0.617,0.526,650.9894,2.2713
+sent2-overlap1,False,bge-small cosine,1500 chars,40769,0.7394,0.6558,1385.9255,4.3404
+sent2-overlap1,False,bge-small cosine,3000 chars,40769,0.8298,0.7803,2898.4149,8.6915
+sent2-overlap1,True,BM25,top5,40769,0.6809,0.5992,2167.0213,5.0
+sent2-overlap1,True,BM25,750 chars,40769,0.4787,0.3801,620.8511,1.6809
+sent2-overlap1,True,BM25,1500 chars,40769,0.6117,0.5077,1378.0638,3.4202
+sent2-overlap1,True,BM25,3000 chars,40769,0.7287,0.656,2864.234,6.8511
+sent2-overlap1,True,bge-small cosine,top5,40769,0.8404,0.7708,2263.3191,5.0
+sent2-overlap1,True,bge-small cosine,750 chars,40769,0.617,0.4782,624.8404,1.6543
+sent2-overlap1,True,bge-small cosine,1500 chars,40769,0.7553,0.6468,1365.25,3.2553
+sent2-overlap1,True,bge-small cosine,3000 chars,40769,0.8617,0.7916,2872.3245,6.6755
+doc,True,BM25,top5,5183,0.883,0.8714,8166.8245,5.0
+doc,True,BM25,750 chars,5183,0.2181,0.1795,651.0585,1.0
+doc,True,BM25,1500 chars,5183,0.5585,0.4998,1394.3085,1.3138
+doc,True,BM25,3000 chars,5183,0.7766,0.7582,2896.1649,2.3032
+doc,True,bge-small cosine,top5,5183,0.9096,0.8974,8245.7766,5.0
+doc,True,bge-small cosine,750 chars,5183,0.266,0.2091,650.9681,1.0053
+doc,True,bge-small cosine,1500 chars,5183,0.6117,0.5438,1402.0213,1.3989
+doc,True,bge-small cosine,3000 chars,5183,0.8457,0.8207,2892.6117,2.3404

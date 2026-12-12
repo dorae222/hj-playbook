@@ -1,0 +1,5 @@
+chunking,chunks,scores,pasted_sentences,has_answer,chars
+sent1,6,1 2 1 2 0 0,2 4,False,41
+sent2,3,3 3 0,1 2 3 4,True,83
+sent3,2,4 2,1 2 3 4 5 6,True,117
+sent2-overlap1,5,3 3 3 2 0,1 2 3,True,86
