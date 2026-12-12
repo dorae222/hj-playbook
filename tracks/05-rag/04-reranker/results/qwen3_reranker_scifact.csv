@@ -1,0 +1,7 @@
+method,ndcg@10,recall@10,recall@100
+BM25,0.6605,0.7876,0.8859
+BM25 + Qwen3-Reranker-0.6B top100,0.7551,0.8602,0.8859
+bge-small cosine,0.7127,0.8362,0.9417
+bge-small cosine + Qwen3-Reranker-0.6B top100,0.7704,0.8742,0.9417
+min-max top alpha=0.7,0.7305,0.8546,0.9683
+min-max top alpha=0.7 + Qwen3-Reranker-0.6B top100,0.783,0.9009,0.9683

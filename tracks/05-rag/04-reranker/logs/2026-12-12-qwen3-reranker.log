@@ -1,0 +1,15 @@
+날짜 2026-12-12 / 24GB GPU 1장 / torch 2.14.0+cu130 / transformers 5.22.2
+token id: yes = 9693, no = 2152 / vocab_size 151,669, hidden_size 1024, layer 28
+짝 51,425개, 554초 (bf16, batch 32)
+base BM25  reranker Qwen3-Reranker-0.6B  candidates 10  base_ndcg@10 0.6605  ndcg@10 0.7190  recall@10 0.7876  oracle_ndcg@10 0.7919
+base BM25  reranker Qwen3-Reranker-0.6B  candidates 20  base_ndcg@10 0.6605  ndcg@10 0.7391  recall@10 0.8292  oracle_ndcg@10 0.8333
+base BM25  reranker Qwen3-Reranker-0.6B  candidates 50  base_ndcg@10 0.6605  ndcg@10 0.7510  recall@10 0.8521  oracle_ndcg@10 0.8729
+base BM25  reranker Qwen3-Reranker-0.6B  candidates 100  base_ndcg@10 0.6605  ndcg@10 0.7551  recall@10 0.8602  oracle_ndcg@10 0.8878
+base bge-small cosine  reranker Qwen3-Reranker-0.6B  candidates 10  base_ndcg@10 0.7127  ndcg@10 0.7502  recall@10 0.8362  oracle_ndcg@10 0.8388
+base bge-small cosine  reranker Qwen3-Reranker-0.6B  candidates 20  base_ndcg@10 0.7127  ndcg@10 0.7511  recall@10 0.8502  oracle_ndcg@10 0.8748
+base bge-small cosine  reranker Qwen3-Reranker-0.6B  candidates 50  base_ndcg@10 0.7127  ndcg@10 0.7658  recall@10 0.8732  oracle_ndcg@10 0.9261
+base bge-small cosine  reranker Qwen3-Reranker-0.6B  candidates 100  base_ndcg@10 0.7127  ndcg@10 0.7704  recall@10 0.8742  oracle_ndcg@10 0.9420
+base min-max top alpha=0.7  reranker Qwen3-Reranker-0.6B  candidates 10  base_ndcg@10 0.7305  ndcg@10 0.7565  recall@10 0.8546  oracle_ndcg@10 0.8575
+base min-max top alpha=0.7  reranker Qwen3-Reranker-0.6B  candidates 20  base_ndcg@10 0.7305  ndcg@10 0.7633  recall@10 0.8729  oracle_ndcg@10 0.8975
+base min-max top alpha=0.7  reranker Qwen3-Reranker-0.6B  candidates 50  base_ndcg@10 0.7305  ndcg@10 0.7782  recall@10 0.8876  oracle_ndcg@10 0.9420
+base min-max top alpha=0.7  reranker Qwen3-Reranker-0.6B  candidates 100  base_ndcg@10 0.7305  ndcg@10 0.7830  recall@10 0.9009  oracle_ndcg@10 0.9687

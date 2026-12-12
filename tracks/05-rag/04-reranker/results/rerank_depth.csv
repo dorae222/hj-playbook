@@ -1,0 +1,13 @@
+base,reranker,candidates,base_ndcg@10,ndcg@10,recall@10,oracle_ndcg@10
+BM25,MiniLM-L6,10,0.6605,0.674,0.7876,0.7919
+BM25,MiniLM-L6,20,0.6605,0.6851,0.8014,0.8333
+BM25,MiniLM-L6,50,0.6605,0.6826,0.8029,0.8729
+BM25,MiniLM-L6,100,0.6605,0.6782,0.7928,0.8878
+bge-small cosine,MiniLM-L6,10,0.7127,0.7086,0.8362,0.8388
+bge-small cosine,MiniLM-L6,20,0.7127,0.7073,0.8362,0.8748
+bge-small cosine,MiniLM-L6,50,0.7127,0.6959,0.8229,0.9261
+bge-small cosine,MiniLM-L6,100,0.7127,0.6944,0.8189,0.942
+min-max top alpha=0.7,MiniLM-L6,10,0.7305,0.7106,0.8546,0.8575
+min-max top alpha=0.7,MiniLM-L6,20,0.7305,0.7035,0.8379,0.8975
+min-max top alpha=0.7,MiniLM-L6,50,0.7305,0.6989,0.8339,0.942
+min-max top alpha=0.7,MiniLM-L6,100,0.7305,0.6896,0.8122,0.9687

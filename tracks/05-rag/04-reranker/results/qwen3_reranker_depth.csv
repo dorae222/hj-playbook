@@ -1,0 +1,13 @@
+base,reranker,candidates,base_ndcg@10,ndcg@10,recall@10,oracle_ndcg@10
+BM25,Qwen3-Reranker-0.6B,10,0.6605,0.719,0.7876,0.7919
+BM25,Qwen3-Reranker-0.6B,20,0.6605,0.7391,0.8292,0.8333
+BM25,Qwen3-Reranker-0.6B,50,0.6605,0.751,0.8521,0.8729
+BM25,Qwen3-Reranker-0.6B,100,0.6605,0.7551,0.8602,0.8878
+bge-small cosine,Qwen3-Reranker-0.6B,10,0.7127,0.7502,0.8362,0.8388
+bge-small cosine,Qwen3-Reranker-0.6B,20,0.7127,0.7511,0.8502,0.8748
+bge-small cosine,Qwen3-Reranker-0.6B,50,0.7127,0.7658,0.8732,0.9261
+bge-small cosine,Qwen3-Reranker-0.6B,100,0.7127,0.7704,0.8742,0.942
+min-max top alpha=0.7,Qwen3-Reranker-0.6B,10,0.7305,0.7565,0.8546,0.8575
+min-max top alpha=0.7,Qwen3-Reranker-0.6B,20,0.7305,0.7633,0.8729,0.8975
+min-max top alpha=0.7,Qwen3-Reranker-0.6B,50,0.7305,0.7782,0.8876,0.942
+min-max top alpha=0.7,Qwen3-Reranker-0.6B,100,0.7305,0.783,0.9009,0.9687
