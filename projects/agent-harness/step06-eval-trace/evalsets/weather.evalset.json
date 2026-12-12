@@ -1,0 +1,43 @@
+{
+  "eval_set_id": "weather_basic",
+  "eval_cases": [
+    {
+      "eval_id": "case_seoul",
+      "conversation": [
+        {
+          "user_content": {"parts": [{"text": "서울 날씨 알려줘"}]},
+          "intermediate_data": {
+            "tool_uses": [{"name": "get_weather", "args": {"city": "Seoul"}}]
+          },
+          "final_response": {"parts": [{"text": "서울은 18도, 부분적으로 흐림입니다."}]}
+        }
+      ]
+    },
+    {
+      "eval_id": "case_three_cities",
+      "conversation": [
+        {
+          "user_content": {"parts": [{"text": "서울 날씨 알려줘"}]},
+          "intermediate_data": {
+            "tool_uses": [{"name": "get_weather", "args": {"city": "Seoul"}}]
+          },
+          "final_response": {"parts": [{"text": "서울은 18도, 부분적으로 흐림입니다."}]}
+        },
+        {
+          "user_content": {"parts": [{"text": "부산은?"}]},
+          "intermediate_data": {
+            "tool_uses": [{"name": "get_weather", "args": {"city": "Busan"}}]
+          },
+          "final_response": {"parts": [{"text": "부산은 21도, 맑음입니다."}]}
+        },
+        {
+          "user_content": {"parts": [{"text": "대구는?"}]},
+          "intermediate_data": {
+            "tool_uses": [{"name": "get_weather", "args": {"city": "Daegu"}}]
+          },
+          "final_response": {"parts": [{"text": "대구는 24도, 맑음입니다."}]}
+        }
+      ]
+    }
+  ]
+}
