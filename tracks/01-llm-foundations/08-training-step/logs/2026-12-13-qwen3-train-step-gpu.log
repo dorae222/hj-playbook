@@ -1,0 +1,11 @@
+# 날짜 2026-12-13, 장치 24GB GPU 한 장, Python 3.12.3, torch 2.14.0+cu130, transformers 5.22.0
+# model qwen3, AdamW lr 1e-05, seed 0
+parameter 596,049,920개, weight 2,273.8 MiB
+입력 token 42개 (batch 1)
+forward+loss       62.5 ms  loss 3.9132, GPU 할당 2,453.4 MiB
+backward           62.3 ms  gradient 2,273.8 MiB, GPU 할당 4,572.8 MiB
+step              154.8 ms  AdamW 상태 4,547.5 MiB, GPU 할당 9,121.3 MiB
+zero_grad           0.6 ms  gradient 0.0 MiB, GPU 할당 6,847.0 MiB
+loss: step 전 3.9132 -> step 뒤 2.5049
+layer 0 q_proj weight 움직임: 최대 1.001e-05, 평균 9.999e-06 (lr 1e-05)
+GPU 최대 할당 11,395.5 MiB
