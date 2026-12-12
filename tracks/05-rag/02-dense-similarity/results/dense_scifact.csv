@@ -1,0 +1,2 @@
+method,ndcg@10,recall@10,recall@100
+bge-small cosine,0.7127,0.8362,0.9417
