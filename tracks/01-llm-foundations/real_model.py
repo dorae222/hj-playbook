@@ -23,6 +23,8 @@ import datetime as dt
 import json
 import os
 import platform
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -97,11 +99,43 @@ def load_hf_model(folder: Path):
     """
     import torch
     from transformers import AutoModelForCausalLM
+    from transformers.utils import logging
 
+    logging.disable_progress_bar()  # 노트북 출력에 진행 막대가 남지 않게
     model = AutoModelForCausalLM.from_pretrained(
         folder, dtype=torch.float32, attn_implementation="eager"
     )
     return model.eval()
+
+
+@contextmanager
+def capture_attention() -> Iterator[dict[int, dict[str, np.ndarray]]]:
+    """Qwen3의 eager attention 함수를 잠깐 감싸 layer마다 입력과 출력을 기록한다.
+
+    기록(layer 번호 -> 이름 -> numpy, batch 축 0번만):
+    - query [heads, T, head_dim], key·value [kv_heads, T, head_dim]: q_norm·k_norm과 RoPE를 지난 값
+    - weights [heads, T, T]: softmax 뒤의 attention weight
+    - output [T, heads, head_dim]: o_proj 앞의 출력
+    왜 감싸는가: Qwen3Attention.forward는 이 함수를 호출할 때 이름으로 찾으므로(L255)
+    모듈의 이름만 바꿔 두면 모델 코드를 고치지 않고 중간값을 본다.
+    실제: https://github.com/huggingface/transformers/blob/aa0bd039d28e0bed2d1c57a5cca6b7c2531885f3/src/transformers/models/qwen3/modeling_qwen3.py#L177
+    """
+    from transformers.models.qwen3 import modeling_qwen3
+
+    original = modeling_qwen3.eager_attention_forward
+    records: dict[int, dict[str, np.ndarray]] = {}
+
+    def wrapped(module, query, key, value, attention_mask, scaling, **kwargs):
+        output, weights = original(module, query, key, value, attention_mask, scaling, **kwargs)
+        tensors = {"query": query, "key": key, "value": value, "weights": weights, "output": output}
+        records[module.layer_idx] = {k: t[0].detach().float().numpy() for k, t in tensors.items()}
+        return output, weights
+
+    modeling_qwen3.eager_attention_forward = wrapped
+    try:
+        yield records
+    finally:
+        modeling_qwen3.eager_attention_forward = original
 
 
 def load_hf_tokenizer(folder: Path):
