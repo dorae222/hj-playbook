@@ -2,7 +2,7 @@
 
 [![ci](https://github.com/dorae222/hj-playbook/actions/workflows/ci.yml/badge.svg)](https://github.com/dorae222/hj-playbook/actions/workflows/ci.yml)
 
-[blog.dorae222.com](https://blog.dorae222.com)의 글과 짝을 이루는 학습 저장소다. 글이 설명한 구조를 작은 코드로 직접 만들고, 값을 바꿔 가며 같은 숫자가 나오는지 확인한다. 구현 코드는 패키지로, 실험은 노트북으로 나눈다. 글에 나온 숫자는 테스트가 지키므로 `make test`가 통과하면 글의 숫자가 코드에서 그대로 나온다. 모든 코드는 CPU에서 돈다.
+[blog.dorae222.com](https://blog.dorae222.com)의 글과 짝을 이루는 학습 저장소다. 글이 설명한 구조를 작은 코드로 직접 만들고, 값을 바꿔 가며 같은 숫자가 나오는지 확인한다. 구현 코드는 패키지나 모듈로, 실험은 노트북으로 나눈다. 글에 나온 숫자는 테스트가 지키므로 `make test`가 통과하면 글의 숫자가 코드에서 그대로 나온다. 모든 코드는 CPU에서 돈다. GPU가 필요한 실험은 실행 기록(`logs/`)만 두고, 테스트와 노트북은 그 기록을 읽는다.
 
 ## 목차
 
@@ -16,9 +16,10 @@
 ## Quick start
 
 ```bash
-uv sync                                                              # 의존성 설치(Python 3.12, CPU)
+make setup                                                           # 모든 의존성 묶음 설치(Python 3.12, CPU용 PyTorch)
 make test                                                            # ruff check, ruff format --check, pytest
-uv run jupyter lab projects/mini-serving-engine/00-overview.ipynb    # 여섯 단계를 한 번에 비교하는 노트북 열기
+uv run jupyter lab tracks/01-llm-foundations/00-overview.ipynb       # LLM 부품 여덟 개를 이어 실제 모델에 통과시키는 노트북
+uv run jupyter lab projects/mini-serving-engine/00-overview.ipynb    # 서빙 엔진 여섯 단계를 한 번에 비교하는 노트북
 ```
 
 모든 노트북을 위에서 아래로 다시 실행해 출력까지 저장하려면 `make nb`를 쓴다. 한 폴더만 돌리려면 `make nb P=projects/mini-serving-engine/step03-preemption`처럼 쓴다.
@@ -29,8 +30,14 @@ uv run jupyter lab projects/mini-serving-engine/00-overview.ipynb    # 여섯 �
 hj-playbook/
 ├── .github/workflows/ci.yml         uv sync → ruff → pytest → 노트북 실행 확인
 ├── Makefile                         setup, test, lint, fmt, nb
-├── pyproject.toml                   의존성 묶음(core), pytest, ruff 설정
-└── projects/
+├── pyproject.toml                   의존성 묶음(core, llm-foundations), pytest, ruff 설정
+├── tracks/                          개념을 lesson 단위로 쌓는다. lesson끼리 함수를 가져다 쓴다
+│   └── 01-llm-foundations/          tokenizer에서 학습 한 step까지, 여덟 lesson
+│       ├── README.md                lesson 표, 실제 모델과 버전
+│       ├── 00-overview.ipynb        여덟 lesson을 이어 Qwen3-0.6B를 numpy로 통과시킨다
+│       ├── DEPENDENCIES.md          이 track이 쓰는 묶음과 확인한 버전
+│       └── 01-tokenizer-bpe/ … 08-training-step/
+└── projects/                        하나의 시스템을 단계별로 키운다
     └── mini-serving-engine/         vLLM 같은 서빙 엔진을 여섯 단계로 키운다
         ├── README.md                구조 그림, 단계 표, vLLM·SGLang 대응 표
         ├── 00-overview.ipynb        같은 요청 묶음을 여섯 단계 엔진에 넣고 비교
@@ -44,6 +51,27 @@ hj-playbook/
 ```
 
 ## 학습 지도
+
+tracks는 개념을 한 lesson씩 쌓고, projects는 시스템 하나를 단계별로 키운다. LLM을 처음 코드로 따라간다면 `tracks/01-llm-foundations`를 먼저 읽고 `projects/mini-serving-engine`으로 넘어가기를 권한다.
+
+### tracks/01-llm-foundations
+
+문장 하나가 token이 되어 다음 token을 고르고, 학습이 그 계산을 고치기까지를 여덟 lesson으로 나눈다. lesson마다 numpy 손계산, PyTorch·Hugging Face, 실제 모델(Qwen3-0.6B) 순서로 같은 값을 낸다. 실제 모델 파일이 없으면 그 부분의 테스트와 셀은 건너뛴다(받는 법은 track README에 있다).
+
+| lesson | 배우는 것 | 노트북 |
+|---|---|---|
+| [01-tokenizer-bpe](tracks/01-llm-foundations/01-tokenizer-bpe/) | BPE merge를 손으로, byte 256개와 정규식 조각으로 실제 tokenizer와 같은 id 내기 | [walkthrough](tracks/01-llm-foundations/01-tokenizer-bpe/walkthrough.ipynb) |
+| [02-embedding](tracks/01-llm-foundations/02-embedding/) | embedding은 행 꺼내기, gradient는 나온 행에만, safetensors header 직접 읽기 | [walkthrough](tracks/01-llm-foundations/02-embedding/walkthrough.ipynb) |
+| [03-attention](tracks/01-llm-foundations/03-attention/) | Query·Key·Value attention과 causal mask, 실제 head로 확인 | [walkthrough](tracks/01-llm-foundations/03-attention/walkthrough.ipynb) |
+| [04-position-rope](tracks/01-llm-foundations/04-position-rope/) | attention이 순서를 모르는 것, RoPE, PI와 YaRN | [walkthrough](tracks/01-llm-foundations/04-position-rope/walkthrough.ipynb) |
+| [05-multi-head-gqa](tracks/01-llm-foundations/05-multi-head-gqa/) | head 나누기, GQA, KV cache 크기 | [walkthrough](tracks/01-llm-foundations/05-multi-head-gqa/walkthrough.ipynb) |
+| [06-transformer-block](tracks/01-llm-foundations/06-transformer-block/) | RMSNorm, SwiGLU, QK-Norm, decoder layer 하나 | [walkthrough](tracks/01-llm-foundations/06-transformer-block/walkthrough.ipynb) |
+| [07-lm-head-sampling](tracks/01-llm-foundations/07-lm-head-sampling/) | LM head, tied weight, temperature·top-k·top-p | [walkthrough](tracks/01-llm-foundations/07-lm-head-sampling/walkthrough.ipynb) |
+| [08-training-step](tracks/01-llm-foundations/08-training-step/) | 학습 루프 다섯 줄, 계산 그래프, cross-entropy, AdamW 한 step의 메모리 | [walkthrough](tracks/01-llm-foundations/08-training-step/walkthrough.ipynb) |
+
+짝이 되는 블로그 글은 [track README](tracks/01-llm-foundations/README.md)의 표에 있다.
+
+### projects/mini-serving-engine
 
 `projects/mini-serving-engine`은 앞 단계의 코드를 복사해 키운다. 두 단계 폴더를 `diff -r`로 비교하면 그 단계에서 더해진 것만 보인다. 단계마다 블로그 글 한 편과 짝을 이룬다.
 
@@ -74,7 +102,8 @@ stepNN-<이름>/
 
 - Python 3.12
 - [uv](https://docs.astral.sh/uv/)
-- CPU만 쓴다. GPU, Docker, 실제 모델 가중치가 필요 없다.
+- CPU만 쓴다. GPU와 Docker가 필요 없다.
+- 실제 모델 가중치는 선택이다. `tracks/01-llm-foundations`에서 실제 모델과 맞추는 테스트와 셀만 그 파일을 쓰고, 없으면 건너뛴다.
 
 ## License
 
