@@ -1,0 +1,37 @@
+Below is a Python function. After it, the same function is written again, copied exactly line by line.
+
+def moving_average(values, window):
+    """Return the moving average of values with the given window size."""
+    if window <= 0:
+        raise ValueError("window must be positive")
+    if window > len(values):
+        raise ValueError("window must not be larger than the number of values")
+    averages = []
+    running_sum = 0.0
+    for index, value in enumerate(values):
+        running_sum += value
+        if index >= window:
+            running_sum -= values[index - window]
+        if index >= window - 1:
+            averages.append(running_sum / window)
+    return averages
+
+
+def exponential_average(values, alpha):
+    """Return the exponential moving average of values with smoothing factor alpha."""
+    if not 0.0 < alpha <= 1.0:
+        raise ValueError("alpha must be in (0, 1]")
+    averages = []
+    current = None
+    for value in values:
+        if current is None:
+            current = value
+        else:
+            current = alpha * value + (1.0 - alpha) * current
+        averages.append(current)
+    return averages
+
+
+The same code, copied exactly:
+
+def moving_average(values, window):
