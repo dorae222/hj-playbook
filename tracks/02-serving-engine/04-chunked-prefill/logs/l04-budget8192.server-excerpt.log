@@ -1,0 +1,12 @@
+[startup.py:96] non-default args: {'model_tag': '/models/qwen3-0.6b', 'model': '/models/qwen3-0.6b', 'max_model_len': 8192, 'served_model_name': ['qwen3-0.6b'], 'gpu_memory_utilization': 0.35, 'enable_prefix_caching': False, 'max_num_batched_tokens': 8192}
+[scheduler.py:354] Chunked prefill is enabled with max_num_batched_tokens=8192.
+[core.py:153] Initializing a V1 LLM engine (v0.34.0) with config: model='/models/qwen3-0.6b', speculative_config=None, tokenizer='/models/qwen3-0.6b', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=8192, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=False, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=auto, device_config=cuda, structured_outputs_confi
+[cuda.py:549] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].
+[model_runner.py:441] Model loading took 1.12 GiB memory and 2.843184 seconds
+[gpu_worker.py:795] Available KV cache memory: 6.36 GiB
+[model_runner.py:1216] Graph capturing finished in 3 secs, took 0.42 GiB
+[gpu_worker.py:1175] Free memory on device (23.21/23.56 GiB) on startup. Desired GPU memory utilization is (0.35, 8.25 GiB). Actual usage is 1.36 GiB for consumed memory (weights + non-torch), 0.53 GiB for peak activation, and 0.42 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=6221153076` (5.79 GiB) to fit into requested memory, or `--kv-cache-memory=22289371136` (20.76 GiB) to fully utilize gpu memory. Current kv cache memory in use is 6.36 GiB.
+[extensible_kv_cache.py:693] Memory after warmup: 21.33 GiB free, 0.05 GiB committed to the KV cache, 0.64 GiB kept for transient activations (0.53 GiB allocated at peak, 0.64 GiB of torch reservation growth); 840 KV cache blocks (5.74 GiB) fit within the requested 8.25 GiB. Torch may reserve up to 16.59 GiB.
+[kv_cache_utils.py:1168] GPU KV cache size: 53,760 tokens, Maximum concurrency for 8,192 tokens per request: 6.56x
+[extensible_kv_cache.py:536] Extended KV cache to 840 blocks (5.74 GiB).
+[core.py:451] init engine (profile, create kv cache, warmup model) took 23.06 s (compilation: 12.32 s)
