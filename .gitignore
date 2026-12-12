@@ -5,3 +5,6 @@ __pycache__/
 *.ckpt
 *.safetensors
 .DS_Store
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
