@@ -1,0 +1,7 @@
+method,ndcg@10,recall@10,recall@100
+BM25,0.6605,0.7876,0.8859
+bge-small cosine,0.7127,0.8362,0.9417
+RRF k=60,0.7082,0.8206,0.965
+RRF k=5 (train),0.7239,0.8556,0.965
+min-max all alpha=0.9 (train),0.7252,0.8446,0.9617
+min-max top alpha=0.7 (train),0.7305,0.8546,0.9683
