@@ -1,0 +1,7 @@
+system,judge,true_cr,judge_cr,ppi_cr,ppi_low,ppi_high
+BM25,word overlap,0.3777,1.0,0.4,0.2628,0.5372
+BM25,trained on weak,0.3777,0.8723,0.3896,0.2387,0.5404
+BM25,trained on weak+strong,0.3777,0.633,0.3087,0.1466,0.4708
+bge-small cosine,word overlap,0.4096,0.9681,0.4638,0.3203,0.6072
+bge-small cosine,trained on weak,0.4096,1.0,0.48,0.3401,0.6199
+bge-small cosine,trained on weak+strong,0.4096,0.9362,0.4203,0.2731,0.5675

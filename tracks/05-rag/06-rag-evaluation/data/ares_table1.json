@@ -1,0 +1,14 @@
+{
+  "source": "Saad-Falcon et al., ARES, NAACL 2024, arXiv:2311.09476 v2, Table 1 (Accuracy rows)",
+  "datasets": ["NQ", "HotpotQA", "WoW", "FEVER", "MultiRC", "ReCoRD"],
+  "context_relevance": {
+    "RAGAS": [31.4, 17.2, 36.4, 23.7, 16.1, 15.0],
+    "GPT-3.5 judge": [73.8, 75.3, 84.3, 60.4, 72.4, 81.0],
+    "ARES": [79.3, 92.3, 85.7, 88.4, 85.8, 67.8]
+  },
+  "answer_relevance": {
+    "RAGAS": [71.2, 76.0, 77.8, 69.2, 75.0, 72.8],
+    "GPT-3.5 judge": [95.5, 71.6, 85.2, 59.6, 60.3, 65.8],
+    "ARES": [97.2, 81.3, 96.1, 78.5, 82.7, 92.3]
+  }
+}

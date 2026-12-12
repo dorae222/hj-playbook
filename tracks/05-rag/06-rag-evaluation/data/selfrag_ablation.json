@@ -1,0 +1,10 @@
+{
+  "source": "Asai et al., Self-RAG, ICLR 2024, arXiv:2310.11511 v1, Figure 3(a) (7B, 50k training examples)",
+  "tasks": ["PopQA", "PubHealth"],
+  "accuracy": {
+    "Self-RAG (threshold and critique scores)": [45.5, 73.5],
+    "Always top-1 document": [41.8, 73.1],
+    "Retrieve only when Retrieve=Yes is sampled": [28.3, 72.6],
+    "No retrieval": [24.7, 73.0]
+  }
+}

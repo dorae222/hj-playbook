@@ -1,0 +1,10 @@
+judge,kind,pairs,accuracy
+word overlap,positive,366,0.8497
+word overlap,weak,732,0.9167
+word overlap,strong,366,0.3716
+trained on weak,positive,366,0.8361
+trained on weak,weak,732,0.9959
+trained on weak,strong,366,0.4836
+trained on weak+strong,positive,366,0.5519
+trained on weak+strong,weak,732,1.0
+trained on weak+strong,strong,366,0.7787

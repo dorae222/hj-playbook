@@ -1,0 +1,3 @@
+system,context_relevance,answer_faithfulness,answer_relevance
+weak retrieval,4,6,4
+weak generation,6,4,4
