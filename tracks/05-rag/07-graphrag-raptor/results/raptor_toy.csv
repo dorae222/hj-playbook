@@ -1,0 +1,7 @@
+query,method,nodes,tokens,events
+detail,chunks only,c3 c4 c1,300,3
+detail,collapsed tree,c3 s2,230,2
+detail,tree traversal,r s2 c3,360,6
+theme,chunks only,c4 c2 c5,300,3
+theme,collapsed tree,r c4,230,6
+theme,tree traversal,r s2 c4,360,6

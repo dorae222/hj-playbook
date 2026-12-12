@@ -1,0 +1,17 @@
+query,rank,chunk,cosine,tokens,theme
+global,1,c2,0.2959,19,design
+global,2,c3,0.2614,21,design
+global,3,c8,0.2614,23,closure and repair
+global,4,c1,0.2557,18,design
+global,5,c7,0.2378,23,closure and repair
+global,6,c5,0.2034,21,lights and festival
+global,7,c4,0.197,13,lights and festival
+global,8,c6,0.1516,14,lights and festival
+local,1,c1,0.6868,18,design
+local,2,c2,0.6238,19,design
+local,3,c7,0.5119,23,closure and repair
+local,4,c3,0.4514,21,design
+local,5,c4,0.4341,13,lights and festival
+local,6,c6,0.3937,14,lights and festival
+local,7,c5,0.3898,21,lights and festival
+local,8,c8,0.3653,23,closure and repair

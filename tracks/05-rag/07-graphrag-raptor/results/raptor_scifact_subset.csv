@@ -1,0 +1,9 @@
+subset,claims,index,evidence_hit,upper_share,chars
+multi-sentence evidence,24,sentences only,0.5833,0.0,1416.6667
+multi-sentence evidence,24,clusters only,0.4583,1.0,1408.7083
+multi-sentence evidence,24,sentences+clusters,0.5417,0.5067,1423.25
+multi-sentence evidence,24,sentences+clusters+docs,0.5417,0.6764,1401.75
+single-sentence evidence,164,sentences only,0.7988,0.0,1388.1037
+single-sentence evidence,164,clusters only,0.6829,0.9731,1396.1585
+single-sentence evidence,164,sentences+clusters,0.7683,0.5727,1388.2012
+single-sentence evidence,164,sentences+clusters+docs,0.75,0.6794,1385.311

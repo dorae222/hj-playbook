@@ -1,0 +1,13 @@
+index,budget,claims,evidence_hit,upper_share,chars
+sentences only,750,188,0.6755,0.0,640.4521
+sentences only,1500,188,0.7713,0.0,1391.75
+sentences only,3000,188,0.8032,0.0,2902.4894
+clusters only,750,188,0.4415,0.9894,649.0106
+clusters only,1500,188,0.6543,0.9765,1397.7606
+clusters only,3000,188,0.7394,0.9774,2900.9574
+sentences+clusters,750,188,0.5479,0.6698,640.9734
+sentences+clusters,1500,188,0.7394,0.5643,1392.6755
+sentences+clusters,3000,188,0.7926,0.5514,2897.5585
+sentences+clusters+docs,750,188,0.5532,0.715,639.5957
+sentences+clusters+docs,1500,188,0.7234,0.679,1387.4096
+sentences+clusters+docs,3000,188,0.8085,0.6527,2900.2819

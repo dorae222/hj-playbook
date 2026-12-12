@@ -1,0 +1,8 @@
+window,chunks,tokens,themes,n_themes
+20,c2,19,design,1
+40,c2 c3,40,design,1
+60,c2 c3,40,design,1
+80,c2 c3 c8,63,closure and repair; design,2
+100,c2 c3 c8 c1,81,closure and repair; design,2
+120,c2 c3 c8 c1 c7,104,closure and repair; design,2
+152,c2 c3 c8 c1 c7 c5 c4 c6,152,closure and repair; design; lights and festival,3

@@ -1,0 +1,28 @@
+{
+  "source": "Edge et al., From Local to Global: A GraphRAG Approach to Query-Focused Summarization, arXiv:2404.16130 v2, Table 2, Table 6 (Mean 1), Table 3",
+  "tokens_per_query": {
+    "note": "Table 2: 질문 하나에 map 단계가 읽는 단위 수와 token 수. C0이 맨 위 level, TS는 원문 chunk",
+    "Podcast": {"C0": [34, 26657], "C1": [367, 225756], "C2": [969, 565720], "C3": [1310, 746100], "TS": [1669, 1014611]},
+    "News": {"C0": [55, 39770], "C1": [555, 352641], "C2": [1797, 980898], "C3": [2142, 1140266], "TS": [3197, 1707694]}
+  },
+  "win_rate": {
+    "note": "Table 6: 앞 조건이 뒤 조건을 이긴 win rate. 값은 [Podcast, News]. SS는 vector RAG",
+    "rows": [
+      ["Comprehensiveness", "C0", "TS", 50.24, 55.52],
+      ["Comprehensiveness", "C0", "SS", 71.92, 71.76],
+      ["Comprehensiveness", "C3", "SS", 78.96, 79.44],
+      ["Comprehensiveness", "TS", "SS", 83.12, 79.60],
+      ["Diversity", "C0", "SS", 76.56, 62.08],
+      ["Diversity", "TS", "SS", 82.08, 67.20],
+      ["Empowerment", "C0", "SS", 42.96, 42.72],
+      ["Empowerment", "TS", "SS", 57.52, 52.88],
+      ["Directness", "C0", "SS", 35.12, 41.44],
+      ["Directness", "TS", "SS", 43.60, 46.00]
+    ]
+  },
+  "claims_per_answer": {
+    "note": "Table 3: 답 하나에서 뽑힌 사실 문장(claim) 수 평균",
+    "Podcast": {"C0": 32.21, "C1": 32.20, "C2": 32.46, "C3": 32.28, "TS": 31.39, "SS": 26.50},
+    "News": {"C0": 34.18, "C1": 32.50, "C2": 31.62, "C3": 33.14, "TS": 32.89, "SS": 25.23}
+  }
+}
