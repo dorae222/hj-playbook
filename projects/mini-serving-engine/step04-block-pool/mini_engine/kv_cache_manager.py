@@ -1,0 +1,179 @@
+"""KV cache manager: 요청마다 block 목록을 들고, block pool에서 block을 받고 돌려준다.
+
+block을 나눠 주는 계산은 앞 단계와 같다.
+
+    요청이 들고 있어야 할 block 수 = ceil(계산을 마칠 token 수 / block_size)
+
+이 단계에서 더한 것은 두 가지다.
+
+1. block 자체의 순서는 `BlockPool`이 정한다. 새 block은 빈 block 줄의 앞에서 꺼내고, 끝난 요청의 block은
+   끝 block부터 거꾸로 넘겨 hash가 없으면 줄 앞에, 있으면 줄 뒤에 붙인다.
+2. waiting 요청을 들일 때 앞 요청이 남긴 block을 hash로 찾는다(`get_computed_blocks`). 찾은 block은
+   그 token의 계산을 건너뛴다(prefix cache hit). 모든 token을 찾아도 마지막 token 하나는 logits를 얻으려고
+   다시 계산해야 하므로 찾는 길이는 token 수 - 1까지다.
+
+짝이 되는 실제 코드: vLLM `KVCacheManager.get_computed_blocks`, `allocate_slots`, `free`,
+`SingleTypeKVCacheManager.free`, `FullAttentionManager.find_longest_cache_hit`
+https://github.com/vllm-project/vllm/blob/47ef7350bbd28f5b15d2d269cf3ad5e8c94ed00b/vllm/v1/core/kv_cache_manager.py#L315
+https://github.com/vllm-project/vllm/blob/47ef7350bbd28f5b15d2d269cf3ad5e8c94ed00b/vllm/v1/core/kv_cache_manager.py#L428
+https://github.com/vllm-project/vllm/blob/47ef7350bbd28f5b15d2d269cf3ad5e8c94ed00b/vllm/v1/core/kv_cache_manager.py#L710
+https://github.com/vllm-project/vllm/blob/47ef7350bbd28f5b15d2d269cf3ad5e8c94ed00b/vllm/v1/core/single_type_kv_cache_manager.py#L743
+https://github.com/vllm-project/vllm/blob/47ef7350bbd28f5b15d2d269cf3ad5e8c94ed00b/vllm/v1/core/single_type_kv_cache_manager.py#L899
+
+실제 vLLM은 layer 종류(full attention, sliding window, Mamba)마다 manager를 따로 두고 coordinator가
+묶는다. 여기서는 full attention 하나만 두고 manager와 coordinator를 이 클래스 하나로 합쳤다.
+"""
+
+from __future__ import annotations
+
+from mini_engine.block_pool import BlockPool, KVCacheBlock
+from mini_engine.kv_cache_utils import block_hashes_for
+from mini_engine.request import Request
+
+
+def cdiv(a: int, b: int) -> int:
+    """올림 나눗셈. token a개를 block 하나에 b개씩 담을 때 드는 block 수.
+
+    예:
+        >>> cdiv(9, 4), cdiv(8, 4), cdiv(0, 4)
+        (3, 2, 0)
+    """
+    # 음수 나눗셈의 내림을 이용한 올림: -(-9 // 4) = -(-3) = 3.
+    return -(-a // b)
+
+
+class KVCacheManager:
+    """요청마다 block 목록을 들고 block pool에서 block을 받고 돌려주는 manager.
+
+    Args:
+        num_blocks: KV cache 전체의 block 수. null block을 포함해 2 이상.
+        block_size: block 하나에 들어가는 token 수. 1 이상.
+        enable_caching: prefix caching을 켤지. 실제 vLLM 기본은 켬.
+
+    Attributes:
+        free_tail_first: 끝난 요청의 block을 끝 block부터 넘길지. 실제 vLLM은 늘 True다. 글의
+            "앞에서부터 돌려받았다면" 비교를 돌리려고 둔 값이다.
+
+    불변식:
+        - 빈 block 수 + 요청들이 들고 있는 서로 다른 block 수 + 1(null block) = num_blocks.
+        - 요청이 들고 있는 block 수 = ceil(그 요청이 계산을 마쳤거나 이번 step에 계산할 token 수 / block_size).
+
+    예(block 8개, block 하나에 token 4개):
+        >>> m = KVCacheManager(8, 4)
+        >>> r = Request("A", list(range(10)), max_tokens=1)
+        >>> m.allocate_slots(r, 10)
+        [1, 2, 3]
+    """
+
+    def __init__(self, num_blocks: int, block_size: int, enable_caching: bool = True) -> None:
+        if block_size < 1:
+            raise ValueError("block_size는 1 이상이어야 한다")
+        self.block_size = block_size
+        self.enable_caching = enable_caching
+        self.block_pool = BlockPool(num_blocks, enable_caching)
+        # 요청 이름 → 그 요청의 block. 앞에서부터 token 0~(block_size-1), block_size~ ... 자리다.
+        self.req_to_blocks: dict[str, list[KVCacheBlock]] = {}
+        self.free_tail_first = True
+
+    @property
+    def num_free_blocks(self) -> int:
+        """지금 빈 block 수(hash가 남은 block 포함, null block 제외)."""
+        return self.block_pool.get_num_free_blocks()
+
+    def get_block_ids(self, request_id: str) -> list[int]:
+        """요청이 들고 있는 block id 목록. 없는 요청이면 빈 목록."""
+        return [b.block_id for b in self.req_to_blocks.get(request_id, [])]
+
+    def get_computed_blocks(self, request: Request) -> tuple[list[KVCacheBlock], int]:
+        """waiting 요청의 앞 token을 담은 block을 hash 표에서 찾는다.
+
+        Returns:
+            (찾은 block, 그 token 수). token 수는 block_size의 배수다. 못 찾으면 ([], 0).
+
+        예: B의 첫 4 token block만 표에 남아 있으면 ([block 1], 4).
+        """
+        if not self.enable_caching:
+            return [], 0
+        # 모든 token을 찾아도 마지막 token은 logits를 얻으려고 다시 계산한다.
+        max_hit_len = request.num_tokens - 1
+        hashes = block_hashes_for(request.all_token_ids[:max_hit_len], self.block_size)
+        hits: list[KVCacheBlock] = []
+        # 앞 block부터 찾다가 처음 없는 곳에서 멈춘다. 부모 hash가 이어지므로 그 뒤도 없다.
+        for block_hash in hashes:
+            block = self.block_pool.get_cached_block(block_hash)
+            if block is None:
+                break
+            hits.append(block)
+        return hits, len(hits) * self.block_size
+
+    def _num_blocks_from_pool(
+        self, request: Request, num_tokens: int, new_computed: list[KVCacheBlock]
+    ) -> int:
+        """num_tokens까지 담으려면 빈 block 줄에서 빠질 block 수.
+
+        새로 꺼낼 block에 더해, hit한 block 가운데 빈 줄에 서 있던 것(ref_cnt 0)도 줄에서 빠지므로 센다.
+        """
+        held = len(self.req_to_blocks.get(request.request_id, []))
+        num_new = cdiv(num_tokens, self.block_size) - held - len(new_computed)
+        num_evictable_hits = sum(1 for b in new_computed if b.ref_cnt == 0)
+        return max(num_new, 0) + num_evictable_hits
+
+    def allocate_slots(
+        self,
+        request: Request,
+        num_new_tokens: int,
+        new_computed_blocks: list[KVCacheBlock] | None = None,
+        full_sequence_must_fit: bool = False,
+    ) -> list[int] | None:
+        """이번 step에 num_new_tokens개를 더 계산할 자리를 만들고, 새로 꺼낸 block id를 돌려준다.
+
+        Args:
+            request: 자리를 받을 요청. num_computed_tokens는 이번 step 전 값이다(hit은 빼고).
+            num_new_tokens: 이번 step에 계산할 token 수. 1 이상.
+            new_computed_blocks: get_computed_blocks로 찾은 block. waiting 요청을 들일 때만 준다.
+            full_sequence_must_fit: True면 요청의 token 전체가 들어갈 block이 남아 있어야 받는다.
+
+        Returns:
+            빈 줄의 앞에서 새로 꺼낸 block id(hit block은 빼고). 모자라면 None이고 아무것도 바꾸지 않는다.
+
+        예: B(14 token)가 block 1을 hit하면 hit 4 token + 새로 계산할 10 token에 block 3개를 새로 꺼낸다.
+        """
+        hits = new_computed_blocks or []
+        num_computed = request.num_computed_tokens + len(hits) * self.block_size
+        num_tokens_need_slot = num_computed + num_new_tokens
+        if full_sequence_must_fit:
+            # 실제: scheduler_reserve_full_isl(기본 True)일 때 scheduler가 켜서 부른다(scheduler.py 1596줄).
+            full_len = max(request.num_tokens, num_tokens_need_slot)
+            if self._num_blocks_from_pool(request, full_len, hits) > self.num_free_blocks:
+                return None
+        # 실제: watermark만큼 block을 남겨 두는 규칙이 있지만 기본값이 0이라 뺐다.
+        if self._num_blocks_from_pool(request, num_tokens_need_slot, hits) > self.num_free_blocks:
+            return None
+        # hit한 block을 먼저 줄에서 뺀다. 새 block을 먼저 꺼내면 hit한 block이 꺼내져 내보내질 수 있다.
+        self.block_pool.touch(hits)
+        blocks = self.req_to_blocks.setdefault(request.request_id, [])
+        blocks.extend(hits)
+        num_new = cdiv(num_tokens_need_slot, self.block_size) - len(blocks)
+        new_blocks = self.block_pool.get_new_blocks(max(num_new, 0))
+        blocks.extend(new_blocks)
+        self._cache_full_blocks(request, num_tokens_need_slot)
+        return [b.block_id for b in new_blocks]
+
+    def _cache_full_blocks(self, request: Request, num_tokens: int) -> None:
+        """이번 step이 끝나면 꽉 차는 block에 hash를 붙인다."""
+        # 실제: allocate_slots 끝에서 cache_blocks(request, num_tokens_to_cache)를 부른다.
+        token_ids = request.all_token_ids[: min(num_tokens, request.num_tokens)]
+        hashes = block_hashes_for(token_ids, self.block_size)
+        self.block_pool.cache_full_blocks(self.req_to_blocks[request.request_id], hashes)
+
+    def free(self, request: Request) -> None:
+        """요청이 들고 있던 block을 모두 돌려준다. 요청이 끝나거나 선점될 때 부른다.
+
+        끝 block부터 넘겨 같은 prefix 안에서는 끝 block이 먼저 내보내지게 한다.
+
+        예: A가 [1, 2, 3]을 들고 있었으면 3, 2, 1 차례로 넘긴다.
+        """
+        blocks = self.req_to_blocks.pop(request.request_id, [])
+        # 실제: "so that the tail blocks are freed first"(single_type_kv_cache_manager.py 751줄 위 주석).
+        ordered = list(reversed(blocks)) if self.free_tail_first else blocks
+        self.block_pool.free_blocks(ordered)
