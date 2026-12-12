@@ -1,0 +1,2 @@
+# SciFact 압축 파일, 풀어 놓은 데이터, embedding 캐시. 저장소에 넣지 않는다.
+.data/

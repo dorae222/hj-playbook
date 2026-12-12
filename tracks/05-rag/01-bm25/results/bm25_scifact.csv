@@ -1,0 +1,2 @@
+method,ndcg@10,recall@10,recall@100
+BM25,0.6605,0.7876,0.8859
