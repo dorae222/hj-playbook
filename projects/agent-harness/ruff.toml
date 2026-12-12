@@ -1,0 +1,7 @@
+# 저장소 루트의 ruff 설정을 그대로 물려받고, import 정렬에서 mini_agent만 이 저장소의 코드로 둔다.
+# 루트 pyproject.toml의 known-first-party에는 mini_engine만 있어, 이 설정이 없으면
+# mini_agent를 바깥 패키지로 보고 정렬한다.
+extend = "../../pyproject.toml"
+
+[lint.isort]
+known-first-party = ["mini_agent"]
