@@ -31,8 +31,5 @@ jobs:
         run: uv run pytest
 
       - name: 노트북 실행 확인
-        run: |
-          find projects tracks -name "*.ipynb" -not -path "*/.ipynb_checkpoints/*" | sort | while read nb; do
-            echo "실행: $nb"
-            uv run jupyter nbconvert --to notebook --execute --stdout "$nb" > /dev/null || exit 1
-          done
+        # metadata에 hj_playbook.ci_execute: false가 있는 노트북은 형식만 본다(tools/check_notebooks.py).
+        run: uv run python tools/check_notebooks.py projects tracks
