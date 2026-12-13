@@ -124,7 +124,10 @@ def test_wrong_reuse_without_parent_hash():
     # 글의 말: 부모 hash를 넣으면 앞 block이 다른 D의 둘째 block을 찾지 않는다. E는 P의 첫 block만 찾는다.
     assert sha.hit_tokens == 4
     # 찾은 KV는 hit 없이 계산한 것과 같고, 출력 token도 같다.
-    assert sha.layer1_max_diff == 0.0
+    # 같다는 것은 float32 반올림 안에서다. hit 쪽은 앞 4 token을 따로 계산해 붙이므로 행렬 곱의 모양이
+    # 달라지고, CPU와 BLAS에 따라 마지막 자리가 1e-6쯤 다를 수 있다(macOS 0.0, Linux CI 1.4e-6).
+    # 틀린 재사용의 차이(> 0.1, 아래)와는 다섯 자리 넘게 떨어져 있다.
+    assert sha.layer1_max_diff < 1e-5
     assert sha.token == sha.fresh_token
     # 글의 말: token만 hash하면 표가 두 block을 가려내지 못해 D의 둘째 block을 찾는다(hit 8).
     assert tok.hit_tokens == 8
