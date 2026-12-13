@@ -132,8 +132,8 @@ QWEN3_06B = ModelShape(
 # H100 SXM. 출처: NVIDIA H100 백서 Table 3, BF16 Tensor 989.4 TFLOPS(dense), HBM3 3352 GB/s.
 H100_SXM = Gpu(name="H100 SXM", flops=989.4e12, bandwidth=3352e9)
 
-# 24GB Ampere GPU(GeForce RTX 3090). 출처: NVIDIA GA102 백서의 RTX 3090 표,
-# BF16 Tensor(FP32 누적) 71 TFLOPS(dense), GDDR6X 936 GB/s. 이 트랙의 GPU 실행 기록이 이 급의 GPU에서 나왔다.
+# 24GB Ampere 소비자용 GPU의 대표값. 출처: NVIDIA GA102 백서의 24GB 제품 표,
+# BF16 Tensor(FP32 누적) 71 TFLOPS(dense), GDDR6X 936 GB/s. 이 트랙의 GPU 기록과 같은 메모리 급이다.
 AMPERE_24GB = Gpu(name="24GB Ampere", flops=71e12, bandwidth=936e9)
 
 

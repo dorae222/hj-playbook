@@ -30,14 +30,17 @@ uv run jupyter lab projects/mini-serving-engine/00-overview.ipynb    # 서빙 �
 hj-playbook/
 ├── .github/workflows/ci.yml         uv sync → ruff → pytest → 노트북 실행 확인
 ├── Makefile                         setup, test, lint, fmt, nb
-├── pyproject.toml                   의존성 묶음(core, llm-foundations), pytest, ruff 설정
+├── pyproject.toml                   의존성 묶음(core와 track별 묶음), pytest, ruff 설정
 ├── tracks/                          개념을 lesson 단위로 쌓는다. lesson끼리 함수를 가져다 쓴다
-│   └── 01-llm-foundations/          tokenizer에서 학습 한 step까지, 여덟 lesson
-│       ├── README.md                lesson 표, 실제 모델과 버전
-│       ├── 00-overview.ipynb        여덟 lesson을 이어 Qwen3-0.6B를 numpy로 통과시킨다
-│       ├── DEPENDENCIES.md          이 track이 쓰는 묶음과 확인한 버전
-│       └── 01-tokenizer-bpe/ … 08-training-step/
+│   ├── 01-llm-foundations/          tokenizer에서 학습 한 step까지, 여덟 lesson
+│   │   ├── README.md                lesson 표, 실제 모델과 버전
+│   │   ├── 00-overview.ipynb        여덟 lesson을 이어 Qwen3-0.6B를 numpy로 통과시킨다
+│   │   ├── DEPENDENCIES.md          이 track이 쓰는 묶음과 확인한 버전
+│   │   └── 01-tokenizer-bpe/ … 08-training-step/
+│   ├── 02-serving-engine/           prefill·decode, paged KV cache, batching, 양자화, metric. 일곱 lesson
+│   └── 05-rag/                      BM25에서 GraphRAG까지, 검색·평가 일곱 lesson
 └── projects/                        하나의 시스템을 단계별로 키운다
+    ├── agent-harness/               agent loop에 검사·승인·메모리·계획·평가를 붙여 가는 여섯 단계
     └── mini-serving-engine/         vLLM 같은 서빙 엔진을 여섯 단계로 키운다
         ├── README.md                구조 그림, 단계 표, vLLM·SGLang 대응 표
         ├── 00-overview.ipynb        같은 요청 묶음을 여섯 단계 엔진에 넣고 비교
@@ -52,7 +55,7 @@ hj-playbook/
 
 ## 학습 지도
 
-tracks는 개념을 한 lesson씩 쌓고, projects는 시스템 하나를 단계별로 키운다. LLM을 처음 코드로 따라간다면 `tracks/01-llm-foundations`를 먼저 읽고 `projects/mini-serving-engine`으로 넘어가기를 권한다.
+tracks는 개념을 한 lesson씩 쌓고, projects는 시스템 하나를 단계별로 키운다. 권하는 순서는 둘이다. 서빙을 공부한다면 `tracks/01-llm-foundations` → `tracks/02-serving-engine` → `projects/mini-serving-engine`. 응용을 만든다면 `tracks/01-llm-foundations` → `tracks/05-rag` → `projects/agent-harness`.
 
 ### tracks/01-llm-foundations
 
@@ -70,6 +73,47 @@ tracks는 개념을 한 lesson씩 쌓고, projects는 시스템 하나를 단계
 | [08-training-step](tracks/01-llm-foundations/08-training-step/) | 학습 루프 다섯 줄, 계산 그래프, cross-entropy, AdamW 한 step의 메모리 | [walkthrough](tracks/01-llm-foundations/08-training-step/walkthrough.ipynb) |
 
 짝이 되는 블로그 글은 [track README](tracks/01-llm-foundations/README.md)의 표에 있다.
+
+### tracks/02-serving-engine
+
+서빙 엔진이 요청을 계산하고, KV cache 메모리를 나누고, batch를 짜는 방식을 일곱 lesson으로 나눈다. 글의 작은 예는 CPU 구현으로 다시 계산하고, 24GB GPU 한 장에서 vLLM과 Qwen3-0.6B로 잰 실행 기록은 각 lesson의 `logs/`에 두어 노트북이 다시 읽는다. lesson 표와 짝이 되는 글은 [track README](tracks/02-serving-engine/README.md)에 있다.
+
+| lesson | 배우는 것 |
+|---|---|
+| [01-prefill-decode](tracks/02-serving-engine/01-prefill-decode/) | prefill과 decode를 FLOP와 byte로 세고, roofline으로 TTFT·TPOT의 하한을 GPU 기록과 견주기 |
+| [02-paged-kv-cache](tracks/02-serving-engine/02-paged-kv-cache/) | KV cache를 block으로 나눠 주고 돌려받기, KV 크기가 warmup 뒤 남은 메모리로 정해지는 것 |
+| [03-continuous-batching](tracks/02-serving-engine/03-continuous-batching/) | step마다 batch를 다시 짜는 continuous batching과 static·dynamic batching |
+| [04-chunked-prefill](tracks/02-serving-engine/04-chunked-prefill/) | 긴 prompt를 budget만큼 잘라 넣고, decode의 멈춤과 TTFT를 맞바꾸는 것 |
+| [05-speculative-decoding](tracks/02-serving-engine/05-speculative-decoding/) | 수락 규칙, 기대 token 수, n-gram 추측, spec decode counter 읽기 |
+| [06-quantization](tracks/02-serving-engine/06-quantization/) | FP8 변환, group INT4와 AWQ packing, FP8 KV cache가 바꾸는 메모리 |
+| [07-vllm-metrics](tracks/02-serving-engine/07-vllm-metrics/) | TTFT·TPOT·ITL·goodput을 내는 규칙, `/metrics` histogram과 분위 보간 |
+
+### tracks/05-rag
+
+질문에 맞는 글을 찾아 prompt에 붙이는 RAG를 일곱 lesson으로 나눈다. 01~04는 순위를 만드는 법, 05는 무엇을 잘라 붙일지, 06은 채점, 07은 답이 여러 곳에 흩어진 질문이다. 자세한 표는 [track README](tracks/05-rag/README.md)에 있다.
+
+| lesson | 배우는 것 |
+|---|---|
+| [01-bm25](tracks/05-rag/01-bm25/) | BM25가 세는 것(idf × 빈도, k1과 b), TF-IDF와 순위가 갈리는 곳 |
+| [02-dense-similarity](tracks/05-rag/02-dense-similarity/) | L2·내적·cosine이 같은 문서를 고르는 조건, 차원 자르기와 int8·binary |
+| [03-hybrid-search](tracks/05-rag/03-hybrid-search/) | RRF와 가중 합, alpha와 k 고르기, 후보 수가 정하는 reranker의 상한 |
+| [04-reranker](tracks/05-rag/04-reranker/) | bi-encoder와 cross-encoder, reranker가 순위를 내리는 경우 |
+| [05-chunking](tracks/05-rag/05-chunking/) | chunk 크기·겹침·제목, top-k와 글자 예산 중 무엇을 맞춰 견줄지 |
+| [06-rag-evaluation](tracks/05-rag/06-rag-evaluation/) | 세 축 채점, judge와 보정 |
+| [07-graphrag-raptor](tracks/05-rag/07-graphrag-raptor/) | RAPTOR tree와 GraphRAG의 community, map-reduce 답 |
+
+### projects/agent-harness
+
+모델을 부르고, 고른 tool을 돌리고, 결과를 붙여 다시 묻는 agent loop를 여섯 단계로 키운다. 모델 자리에는 대본대로 답하는 가짜 모델을 두어 GPU 없이 같은 결과가 나온다. 단계 표는 [project README](projects/agent-harness/README.md)에 있다.
+
+| 단계 | 배우는 것 |
+|---|---|
+| [step01-agent-loop](projects/agent-harness/step01-agent-loop/) | loop의 네 부분(호출, 실행, 붙이기, 멈춤), workflow와 agent의 token 차이 |
+| [step02-tool-schema](projects/agent-harness/step02-tool-schema/) | tool 정의가 chat template을 거쳐 prompt가 되는 길, 인자 검사와 실행 전 관문 |
+| [step03-approval](projects/agent-harness/step03-approval/) | allow·ask·deny 정책, 사람의 승인으로 멈춘 run 이어 가기 |
+| [step04-memory](projects/agent-harness/step04-memory/) | 세션 안 목록이 자라는 수, truncation과 compaction, 세션 밖 메모리 |
+| [step05-plan-reflect](projects/agent-harness/step05-plan-reflect/) | ReAct와 ReWOO의 token, 다시 계획하기, Reflexion |
+| [step06-eval-trace](projects/agent-harness/step06-eval-trace/) | trace를 남기고 그것만 읽어 채점하기, pass^k |
 
 ### projects/mini-serving-engine
 
@@ -103,7 +147,8 @@ stepNN-<이름>/
 - Python 3.12
 - [uv](https://docs.astral.sh/uv/)
 - CPU만 쓴다. GPU와 Docker가 필요 없다.
-- 실제 모델 가중치는 선택이다. `tracks/01-llm-foundations`에서 실제 모델과 맞추는 테스트와 셀만 그 파일을 쓰고, 없으면 건너뛴다.
+- 실제 모델 가중치는 선택이다. 실제 모델과 맞추는 테스트와 셀만 그 파일을 쓰고, 없으면 건너뛴다.
+- GPU 실험(tracks/02-serving-engine 등)은 실행 기록만 저장소에 둔다. 다시 재려면 lesson의 `gpu/` 안내를 따른다.
 
 ## License
 

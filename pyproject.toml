@@ -29,6 +29,26 @@ llm-foundations = [
     "huggingface_hub==2.7.0",
     "regex==2026.12.10",
 ]
+# projects/agent-harness: OpenAI 호환 client, chat template(jinja2), token 세기.
+# transformers와 tokenizers는 llm-foundations와 같은 버전으로 맞춘다(묶음을 함께 설치하므로).
+agent-harness = [
+    "openai==3.68.0",
+    "transformers==5.27.1",
+    "tokenizers==0.23.3",
+    "jinja2==3.1.6",
+    "tiktoken==0.14.0",
+]
+# tracks/05-rag: embedding 모델, 검색 평가, graph 기반 검색.
+rag = [
+    "torch==2.15.0",
+    "transformers==5.27.1",
+    "sentence-transformers==6.3.0",
+    "huggingface_hub==2.7.0",
+    "scikit-learn==1.10.0",
+    "graspologic-native==1.3.1",
+    "tiktoken==0.14.0",
+]
+# tracks/02-serving-engine은 core만 쓴다. GPU 실험은 gpu/의 표준 라이브러리 client와 기록(logs/)이다.
 
 [tool.uv]
 # 저장소 자체는 설치하는 패키지가 아니다. 각 단계 폴더의 코드를 그 자리에서 import한다.

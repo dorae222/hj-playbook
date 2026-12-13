@@ -4,26 +4,26 @@
 
 ## 묶음 이름: `agent-harness`
 
-루트 `pyproject.toml`의 `[dependency-groups]`에 더할 내용이다. 버전은 이 프로젝트의 선택 테스트 10개와 실제 모델 모드를 돌린 환경 그대로다.
+루트 `pyproject.toml`에 들어간 버전이다. 다른 묶음과 함께 설치하려고 transformers, tokenizers, tiktoken을 저장소 전체와 같은 버전으로 맞췄고, 선택 테스트 10개를 포함해 이 버전에서 모두 통과한다.
 
 ```toml
 [dependency-groups]
 agent-harness = [
     "openai==3.68.0",
-    "transformers==5.9.0",
-    "tokenizers==0.22.2",
+    "transformers==5.27.1",
+    "tokenizers==0.23.3",
     "jinja2==3.1.6",
-    "tiktoken==0.12.0",
+    "tiktoken==0.14.0",
 ]
 ```
 
 | 패키지 | 버전 | 쓰는 곳 |
 |---|---|---|
 | openai | 3.68.0 | step06의 실제 모델 모드(`python -m mini_agent served`). OpenAI 호환 서버(vLLM 등)에 Chat Completions로 묻는다 |
-| transformers | 5.9.0 | step02~06의 `tests/test_tokenizer_optional.py`. 손으로 옮긴 Qwen3 chat template이 `apply_chat_template`과 글자까지 같은지 본다 |
-| tokenizers | 0.22.2 | 같은 선택 테스트, 그리고 `tools/measure_tokens.py`의 Qwen3 token 세기 |
+| transformers | 5.27.1 | step02~06의 `tests/test_tokenizer_optional.py`. 손으로 옮긴 Qwen3 chat template이 `apply_chat_template`과 글자까지 같은지 본다 |
+| tokenizers | 0.23.3 | 같은 선택 테스트, 그리고 `tools/measure_tokens.py`의 Qwen3 token 세기 |
 | jinja2 | 3.1.6 | transformers가 chat template(Jinja)을 렌더할 때 쓴다 |
-| tiktoken | 0.12.0 | `tools/measure_tokens.py`의 o200k_base token 세기(step05의 짝 글이 쓴 tokenizer) |
+| tiktoken | 0.14.0 | `tools/measure_tokens.py`의 o200k_base token 세기(step05의 짝 글이 쓴 tokenizer) |
 
 묶음 없이 한 번만 쓸 때는 `uv run --with`로 그 자리에서 더한다.
 
@@ -38,7 +38,7 @@ cd ..
 
 # 2. 선택 테스트: template과 token 표를 실제 tokenizer와 견준다.
 #    QWEN3_TOKENIZER에는 Qwen3의 tokenizer.json과 tokenizer_config.json이 든 폴더를 준다.
-QWEN3_TOKENIZER=~/work/qwen3 uv run --with transformers==5.9.0 --with tokenizers==0.22.2 \
+QWEN3_TOKENIZER=~/work/qwen3 uv run --with transformers==5.27.1 --with tokenizers==0.23.3 \
   --with jinja2==3.1.6 pytest step0*/tests/test_tokenizer_optional.py
 ```
 
@@ -51,14 +51,14 @@ cd projects/agent-harness
 # 1. 기록 모드로 테스트를 돌려 표에 없는 글자를 모은다(그동안 그 글자의 수는 0으로 센다).
 AH_RECORD_TOKENS=/tmp/new.jsonl uv run pytest
 # 2. 모은 글자를 재서 표에 넣는다.
-uv run --with tokenizers==0.22.2 --with tiktoken==0.12.0 python tools/measure_tokens.py \
+uv run --with tokenizers==0.23.3 --with tiktoken==0.14.0 python tools/measure_tokens.py \
   --qwen3-tokenizer ~/work/qwen3/tokenizer.json --add /tmp/new.jsonl
 ```
 
 | 표의 구역 | tokenizer | 쓰는 단계 |
 |---|---|---|
 | `qwen3` | Hugging Face Qwen/Qwen3-8B의 tokenizer.json(Qwen3-0.6B와 어휘가 같다) | step02~04, step06 |
-| `o200k_base` | tiktoken 0.12.0 | step05 |
+| `o200k_base` | tiktoken 0.14.0 | step05 |
 
 step01은 표를 쓰지 않는다. 짝 글이 정한 가정 값(system과 tool 설명 400 같은)을 상수로 둔다.
 
